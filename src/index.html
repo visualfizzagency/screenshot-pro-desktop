@@ -60,6 +60,34 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
 .grid img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .empty{text-align:center;padding:54px 20px;color:var(--muted)}.empty .ic{width:40px;height:40px;opacity:.5}
 @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}main{padding:18px}.group+.group{border:0;padding:0}}
+
+/* UX polish: motion, tooltips, onboarding, help, empty states */
+html{scroll-behavior:smooth}button{transition:transform .16s ease,background .16s,border-color .16s,color .16s,box-shadow .16s}
+button:active{transform:translateY(0) scale(.975)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{animation:rise .32s cubic-bezier(.2,.8,.25,1)}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{animation:rise .4s cubic-bezier(.2,.8,.25,1)}nav button.active{box-shadow:inset 3px 0 0 var(--acc)}
+.opt{transition:.18s}.opt:hover{border-color:var(--acc);transform:translateY(-2px)}.opt:has(input:checked){border-color:var(--acc);background:var(--soft)}
+[data-tip]{position:relative}[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%) translateY(3px);background:#0b1220;color:#fff;border:1px solid var(--line);padding:6px 9px;border-radius:8px;font-size:11.5px;font-weight:550;white-space:nowrap;z-index:60;pointer-events:none;box-shadow:var(--shadow);animation:tip .16s ease forwards}
+@keyframes tip{to{transform:translateX(-50%) translateY(0);opacity:1}}
+.stage-wrap{position:relative}.canvas-empty{position:absolute;inset:26px;display:grid;place-items:center;text-align:center;color:var(--muted);pointer-events:none}
+.canvas-empty .box{max-width:360px;padding:28px;border:1.5px dashed var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(4px)}
+.canvas-empty .ic{width:42px;height:42px;color:var(--acc)}.canvas-empty b{display:block;color:var(--text);font-size:16px;margin:8px 0 4px}
+.canvas-empty button{pointer-events:auto;margin-top:14px}.canvas-empty.hide{display:none}
+.rec-empty{margin:-8px 0 14px;padding:13px 15px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);display:flex;gap:10px;align-items:center}.rec-empty .ic{color:var(--acc)}
+.modal-back{position:fixed;inset:0;background:rgba(3,7,17,.66);backdrop-filter:blur(6px);display:none;place-items:center;z-index:100;padding:20px}
+.modal-back.open{display:grid}.modal{width:min(620px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:28px;animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.modal h2{margin:0 0 6px;font-size:24px;letter-spacing:-.03em}.modal .sub{color:var(--muted);margin:0 0 20px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px;opacity:.48;transition:.25s}
+.step.on{opacity:1;border-color:var(--acc);transform:translateY(-3px);box-shadow:var(--shadow)}.step .ic{width:26px;height:26px;color:var(--acc)}
+.step b{display:block;margin:9px 0 4px}.step p{margin:0;color:var(--muted);font-size:12.5px}
+.dots{display:flex;gap:7px;justify-content:center;margin:20px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:.2s}.dots i.on{width:24px;border-radius:99px;background:var(--acc)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.help-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--muted)}.help-row span{flex:1;color:var(--text)}
+#toast{position:fixed;right:22px;bottom:22px;z-index:120;background:#0b1220;color:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 16px;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s;max-width:360px}
+#toast.show{opacity:1;transform:none}
+@media(max-width:640px){.steps,.help-grid{grid-template-columns:1fr}.modal{padding:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
 <div class="app">
 <aside>
@@ -90,7 +118,7 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
 </aside>
 <main>
   <div class="top"><div><h1 id="pageTitle">Capture &amp; Edit</h1><p id="pageSub">Capture, annotate and export in seconds</p></div><span class="sp"></span>
-  <button class="primary" onclick="capture('region')"><span data-ico="region"></span>New capture</button></div>
+  <button data-tip="Keyboard shortcuts (?) " onclick="openHelp()"><span data-ico="text"></span>Shortcuts</button><button class="primary" data-tip="Capture a region (Ctrl+Shift+S)" onclick="capture('region')"><span data-ico="region"></span>New capture</button></div>
   <div id="notif"></div>
 
   <section id="capture"><div class="card">
@@ -110,7 +138,7 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
         <button class="primary" onclick="saveImg()"><span data-ico="save"></span>Save PNG</button>
       </div>
     </div>
-    <div class="stage-wrap"><canvas id="stage" width="960" height="540"></canvas></div>
+    <div class="stage-wrap"><canvas id="stage" width="960" height="540"></canvas><div class="canvas-empty" id="canvasEmpty"><div class="box"><span data-ico="camera"></span><b>Start with a capture</b>Press Ctrl+Shift+S anywhere, choose a quick capture, or drop an image here.<br><button class="primary" onclick="capture('region')">Capture region</button></div></div></div>
     <div class="status"><span class="dot"></span><span id="status">Capture or drop an image here to start editing.</span></div>
   </div></section>
 
@@ -128,7 +156,7 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
       <label class="ctl">Format <select id="fmt"><option value="webm">WebM video</option><option value="gif">GIF frames</option></select></label>
       <button onclick="downloadRec()"><span data-ico="save"></span>Download</button>
     </div>
-    <video id="preview" autoplay muted playsinline></video>
+    <div class="rec-empty" id="recEmpty"><span data-ico="video"></span><span><b style="color:var(--text)">No recording yet.</b> Pick your audio options, then Start recording — pause and resume anytime.</span></div><video id="preview" autoplay muted playsinline></video>
     <p class="muted">Choose region, window or full screen from the system picker. Pause and resume anytime.</p>
   </div></section>
 
@@ -137,6 +165,32 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
     <p style="margin:18px 0 0"><button onclick="localStorage.removeItem('sp_hist');renderHist()"><span data-ico="trash"></span>Clear history</button></p>
   </div></section>
 </main></div>
+
+<div class="modal-back" id="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle"><div class="modal">
+<h2 id="obTitle">Welcome to Screenshot Pro</h2><p class="sub">Capture, annotate and record — without opening the app first.</p>
+<div class="steps">
+<div class="step on"><span data-ico="region"></span><b>1 · Capture anywhere</b><p>Ctrl+Shift+S for region, Ctrl+Shift+F for full screen, Ctrl+Shift+T for OCR.</p></div>
+<div class="step"><span data-ico="pen"></span><b>2 · Annotate fast</b><p>Arrows, blur, redact, numbered steps and beautify — then copy or save.</p></div>
+<div class="step"><span data-ico="video"></span><b>3 · Record &amp; share</b><p>Screen recording with mic, system audio, webcam and cursor effects.</p></div>
+</div><div class="dots"><i class="on"></i><i></i><i></i></div>
+<div class="modal-actions"><button onclick="closeOnboard()">Skip</button><button class="primary" id="obNext" onclick="nextOnboard()">Next</button></div>
+</div></div>
+<div class="modal-back" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal">
+<h2 id="helpTitle">Keyboard shortcuts</h2><p class="sub">Press ? anytime to open this help. Esc closes dialogs.</p>
+<div class="help-grid">
+<div class="help-row"><span>Region capture</span><kbd>Ctrl+Shift+S</kbd></div>
+<div class="help-row"><span>Full screen</span><kbd>Ctrl+Shift+F</kbd></div>
+<div class="help-row"><span>OCR text</span><kbd>Ctrl+Shift+T</kbd></div>
+<div class="help-row"><span>Undo / Redo</span><kbd>Ctrl+Z</kbd><kbd>Ctrl+Y</kbd></div>
+<div class="help-row"><span>Copy image</span><kbd>Ctrl+C</kbd></div>
+<div class="help-row"><span>Save PNG</span><kbd>Ctrl+S</kbd></div>
+<div class="help-row"><span>Capture / Record / History</span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></div>
+<div class="help-row"><span>Pen · Arrow · Box · Text</span><kbd>P</kbd><kbd>A</kbd><kbd>R</kbd><kbd>T</kbd></div>
+<div class="help-row"><span>Blur · Crop</span><kbd>B</kbd><kbd>C</kbd></div>
+<div class="help-row"><span>Shortcuts help</span><kbd>?</kbd></div>
+</div><div class="modal-actions" style="margin-top:20px"><button onclick="openOnboard()">Replay tour</button><button class="primary" onclick="closeHelp()">Done</button></div>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 const ICONS={region:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 12h6',full:'M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3',window:'M4 5h16v14H4zM4 9h16M7 7h.01',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',scroll:'M8 3h8M8 21h8M12 7v10M8 11l4-4 4 4M8 13l4 4 4-4',ocr:'M4 7V5h16v2M12 5v14M9 19h6',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11',ruler:'M3 17 17 3l4 4L7 21zM8 16l1.5 1.5M11 13l1.5 1.5M14 10l1.5 1.5',pin:'M9 4h6l-1 7 3 3H7l3-3zM12 14v7',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',history:'M4 12a8 8 0 1 1 2.3 5.6M4 12H2m2 0 2-2M12 8v4l3 2',heart:'M12 20s-7-4.3-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.7-9 9-9 9',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4',moon:'M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10',pen:'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3',arrow:'M5 19 19 5M10 5h9v9',rect:'M4 6h16v12H4z',ellipse:'M12 5a8 7 0 1 0 0 14 8 7 0 0 0 0-14',text:'M5 6V4h14v2M12 4v16M9 20h6',step:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M10 9.5A2 2 0 1 1 12 11v3M9.5 16h5',blur:'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1',pixelate:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',redact:'M4 8h16v8H4zM4 12h16',spotlight:'M9 3h6l3 7H6zM12 10v4M8 21a4 2 0 1 0 8 0 4 2 0 1 0-8 0',crop:'M6 2v16h16M2 6h16v16',undo:'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',save:'M12 3v12M7 11l5 5 5-5M4 21h16',rec:'M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12',stop:'M7 7h10v10H7z',pause:'M8 5v14M16 5v14',play:'M7 5l12 7-12 7z',mic:'M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3M5 11a7 7 0 0 0 14 0M12 18v3',sound:'M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',webcam:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18',cursor:'M6 3l13 9-7 1.5L9 20z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',check:'m5 13 4 4L19 7'};
 function ico(n,c=''){return `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]||''}"/></svg>`}
@@ -194,5 +248,36 @@ setTheme(localStorage.sp_theme||'dark');
 $('recBtn').innerHTML=ico('rec')+' Start recording';
 $('pauseBtn').innerHTML=ico('pause')+' Pause';
 const _rh=renderHist;renderHist=function(){const h=JSON.parse(localStorage.sp_hist||'[]');$('hist').innerHTML=h.length?h.map(s=>`<img src="${s}">`).join(''):`<div class="empty">${ico('history')}<p>No captures yet.<br>Your recent screenshots will appear here.</p></div>`};
+</script>
+
+<script>
+/* UX layer */
+let obStep=0,toastTimer=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function openOnboard(){obStep=0;paintOnboard();$('onboard').classList.add('open')}
+function paintOnboard(){document.querySelectorAll('#onboard .step').forEach((e,i)=>e.classList.toggle('on',i==obStep));document.querySelectorAll('#onboard .dots i').forEach((e,i)=>e.classList.toggle('on',i==obStep));$('obNext').textContent=obStep==2?'Start capturing':'Next'}
+function nextOnboard(){if(obStep<2){obStep++;paintOnboard()}else closeOnboard()}
+function closeOnboard(){$('onboard').classList.remove('open');localStorage.sp_onboarded='1';toast('Ready — press Ctrl+Shift+S to capture')}
+function openHelp(){$('help').classList.add('open')}function closeHelp(){$('help').classList.remove('open')}
+document.querySelectorAll('.modal-back').forEach(m=>m.addEventListener('click',e=>{if(e.target==m){m.classList.remove('open');if(m.id=='onboard')localStorage.sp_onboarded='1'}}));
+const TIPS={Region:'Select an area to capture','Full screen':'Capture the whole screen',Window:'Capture one window','Delayed · 3s':'Capture after 3 seconds','Scrolling stitch':'Stitch scrolling frames','OCR · English':'Copy text from the image','Color picker':'Pick any color on screen',Ruler:'Measure width and height','Pin to screen':'Keep image floating on top',Undo:'Undo last edit (Ctrl+Z)',Redo:'Redo edit (Ctrl+Y)',Beautify:'Add gradient frame',Copy:'Copy image (Ctrl+C)','Save PNG':'Save image (Ctrl+S)','New capture':'Capture a region',Donate:'Support free development'};
+document.querySelectorAll('button').forEach(b=>{const k=b.textContent.trim().replace(/\s+/g,' ');for(const t in TIPS)if(k.startsWith(t))b.dataset.tip=TIPS[t]});
+const _status=status;status=function(m){_status(m);if(/Copied|Saved|Stitched|×/.test(m))toast(m)};
+const _capture=capture;capture=async function(m){await _capture(m);$('canvasEmpty').classList.add('hide')};
+document.addEventListener('drop',()=>$('canvasEmpty').classList.add('hide'));
+const _toggleRec=toggleRec;toggleRec=async function(){await _toggleRec();$('recEmpty').style.display='none';toast(rec&&rec.state=='recording'?'Recording started':'Recording stopped')};
+const _show=show;show=function(id){_show(id);const el=$(id);el.style.animation='none';void el.offsetWidth;el.style.animation='';location.hash=id};
+addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();if(tag=='input'||tag=='select'||tag=='textarea')return;
+if(e.key=='Escape'){closeHelp();if($('onboard').classList.contains('open'))closeOnboard();return}
+if(e.key=='?'){openHelp();return}
+const mod=e.ctrlKey||e.metaKey;
+if(mod&&e.key.toLowerCase()=='z'){e.preventDefault();undo()}else if(mod&&e.key.toLowerCase()=='y'){e.preventDefault();redo()}
+else if(mod&&e.key.toLowerCase()=='s'){e.preventDefault();saveImg();toast('PNG saved')}else if(mod&&e.key.toLowerCase()=='c'){copyImg()}
+else if(!mod&&e.key=='1')show('capture');else if(!mod&&e.key=='2')show('record');else if(!mod&&e.key=='3')show('history');
+else if(!mod){const map={p:'pen',a:'arrow',r:'rect',t:'text',b:'blur',c:'crop'};const t=map[e.key.toLowerCase()];if(t){show('capture');setTool(t);toast(t[0].toUpperCase()+t.slice(1)+' tool')}}});
+const route=location.hash.replace('#','');
+if(route=='help')openHelp();else if(route=='onboarding')openOnboard();
+else if(['record','history','capture'].includes(route)){_show(route);scrollTo(0,0)}
+else if(!localStorage.sp_onboarded)setTimeout(openOnboard,450);
 </script>
 </body></html>
