@@ -1,6 +1,6 @@
 // Screenshot Pro Desktop — tray + global hotkeys skeleton (Windows build via GH Actions)
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-use tauri::{menu::{Menu, MenuItem}, tray::TrayIconBuilder, Manager};
+use tauri::{menu::{Menu, MenuItem}, tray::TrayIconBuilder, Emitter, Manager};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 fn main() {
     tauri::Builder::default()

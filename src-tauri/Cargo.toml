@@ -8,3 +8,5 @@ tauri-plugin-global-shortcut = "2"
 tauri-plugin-autostart = "2"
 serde = { version = "1", features = ["derive"] }
 # capture: xcap = "0.3"  # enable on Windows build
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
